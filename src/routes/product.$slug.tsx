@@ -19,7 +19,10 @@ export const Route = createFileRoute("/product/$slug")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Product unavailable — Kids Stitch" }, { name: "robots", content: "noindex" }],
+        meta: [
+          { title: "Product unavailable — Kids Stitch" },
+          { name: "robots", content: "noindex" },
+        ],
       };
     }
     const { product } = loaderData;
@@ -118,19 +121,19 @@ function ProductPage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               {related.slice(0, 2).map((thumb) => (
-                  <div
-                    key={thumb.id}
-                    className="overflow-hidden rounded-2xl border border-border bg-muted"
-                  >
-                    <img
-                      src={thumb.image}
-                      alt={`${product.title} detail`}
-                      width={600}
-                      height={600}
-                      loading="lazy"
-                      className="aspect-square w-full object-cover"
-                    />
-                  </div>
+                <div
+                  key={thumb.id}
+                  className="overflow-hidden rounded-2xl border border-border bg-muted"
+                >
+                  <img
+                    src={thumb.image}
+                    alt={`${product.title} detail`}
+                    width={600}
+                    height={600}
+                    loading="lazy"
+                    className="aspect-square w-full object-cover"
+                  />
+                </div>
               ))}
             </div>
           </div>

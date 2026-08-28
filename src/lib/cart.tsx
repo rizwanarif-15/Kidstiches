@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 export type CartItem = {
   id: string;
@@ -56,7 +64,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const setQty = useCallback((id: string, qty: number) => {
     setItems((prev) =>
-      prev.flatMap((i) => (i.id === id ? (qty < 1 ? [] : [{ ...i, qty: Math.min(99, qty) }]) : [i])),
+      prev.flatMap((i) =>
+        i.id === id ? (qty < 1 ? [] : [{ ...i, qty: Math.min(99, qty) }]) : [i],
+      ),
     );
   }, []);
 

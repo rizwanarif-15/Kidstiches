@@ -10,14 +10,14 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card card-soft transition-transform duration-300 hover:-translate-y-1">
       <div className="relative overflow-hidden bg-muted">
         <Link to="/product/$slug" params={{ slug: product.slug }} aria-label={product.title}>
-        <img
-          src={product.image}
-          alt={product.title}
-          width={800}
-          height={800}
-          loading="lazy"
-          className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+          <img
+            src={product.image}
+            alt={product.title}
+            width={800}
+            height={800}
+            loading="lazy"
+            className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
         </Link>
         {product.badge ? (
           <span className="absolute left-3 top-3 rounded-full bg-primary px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-primary-foreground">

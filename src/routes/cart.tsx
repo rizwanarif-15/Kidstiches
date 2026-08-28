@@ -35,7 +35,11 @@ function CartPage() {
       <main className="mx-auto max-w-5xl px-4 py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-3xl font-extrabold text-foreground sm:text-4xl">Your cart</h1>
-          <Link to="/" hash="shop" className="text-sm font-bold text-primary underline underline-offset-4">
+          <Link
+            to="/"
+            hash="shop"
+            className="text-sm font-bold text-primary underline underline-offset-4"
+          >
             Continue shopping
           </Link>
         </div>
@@ -50,20 +54,40 @@ function CartPage() {
               Add some colourful picks and they will show up right here.
             </p>
             <Button asChild className="mt-6 rounded-full font-extrabold">
-              <Link to="/" hash="shop">Shop best sellers</Link>
+              <Link to="/" hash="shop">
+                Shop best sellers
+              </Link>
             </Button>
           </div>
         ) : (
           <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
             <ul className="divide-y divide-border rounded-3xl border border-border bg-card px-4 card-soft">
               {items.map((item) => (
-                <li key={item.id} className="grid grid-cols-[80px_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[96px_minmax(0,1fr)_auto]">
-                  <Link to="/product/$slug" params={{ slug: item.slug }} className="overflow-hidden rounded-2xl bg-muted">
-                    <img src={item.image} alt={item.title} width={200} height={200} loading="lazy" className="aspect-square w-full object-cover" />
+                <li
+                  key={item.id}
+                  className="grid grid-cols-[80px_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[96px_minmax(0,1fr)_auto]"
+                >
+                  <Link
+                    to="/product/$slug"
+                    params={{ slug: item.slug }}
+                    className="overflow-hidden rounded-2xl bg-muted"
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      width={200}
+                      height={200}
+                      loading="lazy"
+                      className="aspect-square w-full object-cover"
+                    />
                   </Link>
 
                   <div className="min-w-0">
-                    <Link to="/product/$slug" params={{ slug: item.slug }} className="block text-sm font-extrabold text-foreground hover:text-primary sm:text-base">
+                    <Link
+                      to="/product/$slug"
+                      params={{ slug: item.slug }}
+                      className="block text-sm font-extrabold text-foreground hover:text-primary sm:text-base"
+                    >
                       {item.title}
                     </Link>
                     <p className="mt-1 text-sm text-muted-foreground">Size: {item.size}</p>
@@ -71,15 +95,30 @@ function CartPage() {
 
                     <div className="mt-3 flex items-center gap-3">
                       <div className="inline-flex items-center gap-3 rounded-full border border-border px-2 py-1">
-                        <button type="button" aria-label="Decrease quantity" onClick={() => setQty(item.id, item.qty - 1)} className="grid h-7 w-7 place-items-center rounded-full text-foreground hover:bg-muted">
+                        <button
+                          type="button"
+                          aria-label="Decrease quantity"
+                          onClick={() => setQty(item.id, item.qty - 1)}
+                          className="grid h-7 w-7 place-items-center rounded-full text-foreground hover:bg-muted"
+                        >
                           <Minus className="h-4 w-4" />
                         </button>
                         <span className="w-6 text-center text-sm font-extrabold">{item.qty}</span>
-                        <button type="button" aria-label="Increase quantity" onClick={() => setQty(item.id, item.qty + 1)} className="grid h-7 w-7 place-items-center rounded-full text-foreground hover:bg-muted">
+                        <button
+                          type="button"
+                          aria-label="Increase quantity"
+                          onClick={() => setQty(item.id, item.qty + 1)}
+                          className="grid h-7 w-7 place-items-center rounded-full text-foreground hover:bg-muted"
+                        >
                           <Plus className="h-4 w-4" />
                         </button>
                       </div>
-                      <button type="button" aria-label={`Remove ${item.title}`} onClick={() => removeItem(item.id)} className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:text-destructive">
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.title}`}
+                        onClick={() => removeItem(item.id)}
+                        className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:text-destructive"
+                      >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
@@ -101,7 +140,9 @@ function CartPage() {
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-muted-foreground">Shipping</dt>
-                  <dd className="font-bold text-foreground">{shipping === 0 ? "Free" : pkr(shipping)}</dd>
+                  <dd className="font-bold text-foreground">
+                    {shipping === 0 ? "Free" : pkr(shipping)}
+                  </dd>
                 </div>
                 <div className="flex justify-between border-t border-border pt-3 text-base">
                   <dt className="font-extrabold text-foreground">Total</dt>

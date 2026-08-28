@@ -96,11 +96,14 @@ function CheckoutPage() {
           </span>
           <h1 className="mt-5 text-3xl font-extrabold text-foreground">Order confirmed!</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Thank you — your order <span className="font-extrabold text-foreground">{placed.orderId}</span> is placed.
-            You will pay {pkr(placed.total)} on delivery. Our team will call you to confirm.
+            Thank you — your order{" "}
+            <span className="font-extrabold text-foreground">{placed.orderId}</span> is placed. You
+            will pay {pkr(placed.total)} on delivery. Our team will call you to confirm.
           </p>
           <Button asChild className="mt-6 rounded-full font-extrabold">
-            <Link to="/" hash="shop">Continue shopping</Link>
+            <Link to="/" hash="shop">
+              Continue shopping
+            </Link>
           </Button>
         </main>
         <SiteFooter />
@@ -115,8 +118,14 @@ function CheckoutPage() {
         <main className="mx-auto grid max-w-xl place-items-center px-4 py-20 text-center">
           <h1 className="text-3xl font-extrabold text-foreground">Nothing to check out</h1>
           <p className="mt-2 text-sm text-muted-foreground">Your cart is empty right now.</p>
-          <Button asChild className="mt-6 rounded-full font-extrabold" onClick={() => navigate({ to: "/" })}>
-            <Link to="/" hash="shop">Shop now</Link>
+          <Button
+            asChild
+            className="mt-6 rounded-full font-extrabold"
+            onClick={() => navigate({ to: "/" })}
+          >
+            <Link to="/" hash="shop">
+              Shop now
+            </Link>
           </Button>
         </main>
         <SiteFooter />
@@ -136,8 +145,17 @@ function CheckoutPage() {
             <h2 className="text-lg font-extrabold text-foreground">Contact</h2>
             <div className="mt-3">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" maxLength={255} autoComplete="email" className="mt-1.5 rounded-xl" />
-              {errors.email ? <p className="mt-1 text-xs font-bold text-destructive">{errors.email}</p> : null}
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                maxLength={255}
+                autoComplete="email"
+                className="mt-1.5 rounded-xl"
+              />
+              {errors.email ? (
+                <p className="mt-1 text-xs font-bold text-destructive">{errors.email}</p>
+              ) : null}
             </div>
           </section>
 
@@ -145,7 +163,12 @@ function CheckoutPage() {
             <h2 className="text-lg font-extrabold text-foreground">Delivery</h2>
             <div className="mt-3">
               <Label htmlFor="country">Country/Region</Label>
-              <Input id="country" value="Pakistan" readOnly className="mt-1.5 rounded-xl bg-muted" />
+              <Input
+                id="country"
+                value="Pakistan"
+                readOnly
+                className="mt-1.5 rounded-xl bg-muted"
+              />
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {fields.map((field) => (
@@ -178,7 +201,9 @@ function CheckoutPage() {
 
           <section className="mt-8">
             <h2 className="text-lg font-extrabold text-foreground">Payment</h2>
-            <p className="mt-1 text-xs text-muted-foreground">All transactions are secure and encrypted.</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              All transactions are secure and encrypted.
+            </p>
             <div className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-primary bg-secondary/40 px-4 py-3 text-sm font-extrabold text-foreground">
               <Wallet className="h-4 w-4" /> Cash on Delivery (COD)
             </div>
@@ -193,15 +218,27 @@ function CheckoutPage() {
           <h2 className="text-lg font-extrabold text-foreground">Order summary</h2>
           <ul className="mt-4 space-y-4">
             {items.map((item) => (
-              <li key={item.id} className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3">
-                <img src={item.image} alt={item.title} width={112} height={112} loading="lazy" className="aspect-square w-full rounded-xl object-cover" />
+              <li
+                key={item.id}
+                className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3"
+              >
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  width={112}
+                  height={112}
+                  loading="lazy"
+                  className="aspect-square w-full rounded-xl object-cover"
+                />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-extrabold text-foreground">{item.title}</p>
                   <p className="text-xs text-muted-foreground">
                     {item.size} · Qty {item.qty}
                   </p>
                 </div>
-                <p className="text-sm font-extrabold text-foreground">{pkr(item.price * item.qty)}</p>
+                <p className="text-sm font-extrabold text-foreground">
+                  {pkr(item.price * item.qty)}
+                </p>
               </li>
             ))}
           </ul>
@@ -212,7 +249,9 @@ function CheckoutPage() {
             </div>
             <div className="flex justify-between">
               <dt className="text-muted-foreground">Shipping</dt>
-              <dd className="font-bold text-foreground">{shipping === 0 ? "Free" : pkr(shipping)}</dd>
+              <dd className="font-bold text-foreground">
+                {shipping === 0 ? "Free" : pkr(shipping)}
+              </dd>
             </div>
             <div className="flex justify-between border-t border-border pt-3 text-base">
               <dt className="font-extrabold text-foreground">Total</dt>
