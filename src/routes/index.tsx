@@ -1,0 +1,115 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Gift, Truck, Sparkles, Shirt } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ProductCard } from "@/components/ProductCard";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { products } from "@/data/products";
+import hero from "@/assets/hero-banner.jpg";
+
+export const Route = createFileRoute("/")({
+  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Kids Stitch — Playful Clothing & Apparel for Kids" },
+      {
+        name: "description",
+        content:
+          "Shop Kids Stitch: bright, comfy and durable clothing for girls and boys — frocks, tees, hoodies, kurta sets and more.",
+      },
+      { property: "og:title", content: "Kids Stitch — Playful Clothing & Apparel for Kids" },
+      {
+        property: "og:description",
+        content: "Bright, comfy and durable clothing for girls and boys.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "/" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: "/" }],
+  }),
+});
+
+const perks = [
+  { icon: Truck, title: "Free delivery", text: "On all orders above Rs. 5,000" },
+  { icon: Gift, title: "Surprise gift", text: "Unlock on orders above Rs. 10,000" },
+  { icon: Shirt, title: "100% cotton", text: "Soft, breathable, skin friendly" },
+  { icon: Sparkles, title: "Easy exchange", text: "7 day hassle-free size swap" },
+];
+
+function Index() {
+  return (
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
+
+      {/* Hero banner */}
+      <section className="relative">
+        <img
+          src={hero}
+          alt="Smiling child wearing a Kids Stitch butterfly t-shirt"
+          width={1920}
+          height={912}
+          className="h-[46vw] max-h-[560px] min-h-[260px] w-full object-cover"
+        />
+        <div className="absolute inset-0 flex items-center">
+          <div className="mx-auto w-full max-w-7xl px-6">
+            <div className="max-w-md">
+              <p className="text-sm font-extrabold uppercase tracking-[0.3em] text-ink sm:text-base">
+                Legacy of comfort
+              </p>
+              <h1 className="mt-2 text-4xl font-extrabold leading-none text-primary sm:text-6xl lg:text-7xl">
+                Kids Stitch
+              </h1>
+              <p className="mt-3 max-w-sm text-sm font-bold text-ink sm:text-lg">
+                Playful clothing & apparel stitched for little adventures.
+              </p>
+              <Button asChild size="lg" className="mt-6 rounded-full px-8 font-extrabold">
+                <a href="#shop">Shop the collection</a>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Perks */}
+      <section className="border-b border-border bg-card">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-6 lg:grid-cols-4">
+          {perks.map((perk) => (
+            <div key={perk.title} className="flex min-w-0 items-center gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground">
+                <perk.icon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-extrabold text-foreground">{perk.title}</p>
+                <p className="truncate text-xs text-muted-foreground">{perk.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Products */}
+      <main id="shop" className="mx-auto max-w-7xl px-4 py-12">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:flex sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-3xl font-extrabold text-foreground sm:text-4xl">Best sellers</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Loved by parents, worn out by kids — in the best way.
+            </p>
+          </div>
+          <Button variant="outline" className="shrink-0 rounded-full font-bold" asChild>
+            <a href="#shop">View all</a>
+          </Button>
+        </div>
+
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}
