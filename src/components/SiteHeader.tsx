@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Search, User, ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart";
-import logo from "@/assets/kidstitch-logo.png.asset.json";
+import logo from "@/assets/logo.png";
 
 export function SiteHeader() {
   const { count } = useCart();
@@ -24,10 +24,10 @@ export function SiteHeader() {
 
           <Link to="/" className="mx-auto flex min-w-0 items-center justify-center">
             <img
-              src={logo.url}
+              src={logo}
               alt="Kids Stitch logo"
               width={220}
-              height={220}
+              height={120}
               className="h-16 w-auto object-contain sm:h-20"
             />
           </Link>

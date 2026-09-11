@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useCart, shippingFor } from "@/lib/cart";
+import { useOrders } from "@/lib/orders";
 import { pkr } from "@/data/products";
 
 export const Route = createFileRoute("/checkout")({
@@ -58,6 +59,7 @@ const fields: { name: FieldName; label: string; type?: string; span?: boolean }[
 
 function CheckoutPage() {
   const { items, subtotal, clear } = useCart();
+  const { placeOrder } = useOrders();
   const navigate = useNavigate();
   const shipping = shippingFor(subtotal);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
@@ -79,9 +81,31 @@ function CheckoutPage() {
     }
 
     setErrors({});
+    const order = placeOrder({
+      customer: {
+        email: result.data.email,
+        firstName: result.data.firstName || undefined,
+        lastName: result.data.lastName,
+        address: result.data.address,
+        apartment: result.data.apartment || undefined,
+        city: result.data.city,
+        postalCode: result.data.postalCode || undefined,
+        phone: result.data.phone,
+      },
+      items: items.map(({ slug, title, image, price, size, qty }) => ({
+        slug,
+        title,
+        image,
+        price,
+        size,
+        qty,
+      })),
+      subtotal,
+      shipping,
+    });
     setPlaced({
-      orderId: `KS-${Math.floor(100000 + Math.random() * 900000)}`,
-      total: subtotal + shipping,
+      orderId: order.id,
+      total: order.total,
     });
     clear();
   }

@@ -13,9 +13,9 @@ export type Product = {
   title: string;
   category: string;
   price: number;
-  compareAt?: number;
+  compareAt?: number | undefined;
   image: string;
-  badge?: string;
+  badge?: string | undefined;
   description: string;
 };
 

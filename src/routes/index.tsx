@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState, useMemo } from "react";
 import { Gift, Truck, Sparkles, Shirt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { products } from "@/data/products";
+import { useCatalog } from "@/lib/catalog";
 import hero from "@/assets/hero-banner.jpg";
 
 export const Route = createFileRoute("/")({
@@ -38,6 +39,28 @@ const perks = [
 ];
 
 function Index() {
+  const { products } = useCatalog();
+  const [selectedCategory, setSelectedCategory] = useState<"All" | "Girls" | "Boys" | "Sale">("All");
+
+  const displayedProducts = useMemo(() => {
+    if (selectedCategory === "All") return products;
+    if (selectedCategory === "Girls") {
+      return products.filter((p) => p.category?.toLowerCase() === "girls");
+    }
+    if (selectedCategory === "Boys") {
+      return products.filter((p) => p.category?.toLowerCase() === "boys");
+    }
+    if (selectedCategory === "Sale") {
+      return products.filter(
+        (p) =>
+          p.category?.toLowerCase() === "sale" ||
+          p.badge?.toLowerCase() === "sale" ||
+          Boolean(p.compareAt && p.compareAt > p.price),
+      );
+    }
+    return products;
+  }, [products, selectedCategory]);
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
@@ -97,15 +120,60 @@ function Index() {
               Loved by parents, worn out by kids — in the best way.
             </p>
           </div>
-          <Button variant="outline" className="shrink-0 rounded-full font-bold" asChild>
-            <a href="#shop">View all</a>
+          <Button
+            variant="outline"
+            className="shrink-0 rounded-full font-bold"
+            onClick={() => setSelectedCategory("All")}
+          >
+            View all ({products.length})
           </Button>
         </div>
 
+        {/* Category Tabs */}
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          {(["All", "Girls", "Boys", "Sale"] as const).map((cat) => {
+            const active = selectedCategory === cat;
+            const count =
+              cat === "All"
+                ? products.length
+                : cat === "Girls"
+                  ? products.filter((p) => p.category?.toLowerCase() === "girls").length
+                  : cat === "Boys"
+                    ? products.filter((p) => p.category?.toLowerCase() === "boys").length
+                    : products.filter(
+                        (p) =>
+                          p.category?.toLowerCase() === "sale" ||
+                          p.badge?.toLowerCase() === "sale" ||
+                          Boolean(p.compareAt && p.compareAt > p.price),
+                      ).length;
+
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`rounded-full px-5 py-2 text-xs font-extrabold transition-all ${
+                  active
+                    ? cat === "Sale"
+                      ? "bg-destructive text-destructive-foreground shadow-sm"
+                      : "bg-primary text-primary-foreground shadow-sm"
+                    : "border border-border bg-card text-foreground hover:bg-muted"
+                }`}
+              >
+                {cat === "Sale" ? "🔥 Sale" : cat} ({count})
+              </button>
+            );
+          })}
+        </div>
+
         <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+          {displayedProducts.length === 0 ? (
+            <p className="col-span-full py-8 text-center text-sm text-muted-foreground">
+              No products found in {selectedCategory} collection.
+            </p>
+          ) : (
+            displayedProducts.map((product) => <ProductCard key={product.id} product={product} />)
+          )}
         </div>
       </main>
 

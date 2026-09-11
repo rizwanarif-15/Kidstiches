@@ -7,12 +7,14 @@ import { useCart } from "@/lib/cart";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ProductCard } from "@/components/ProductCard";
-import { getProductBySlug, products, pkr, sizes, type Product } from "@/data/products";
+import { pkr, sizes, type Product } from "@/data/products";
+import { readCatalog, useCatalog } from "@/lib/catalog";
 import sizeChart from "@/assets/size-chart.webp.asset.json";
 
 export const Route = createFileRoute("/product/$slug")({
+  ssr: false,
   loader: ({ params }) => {
-    const product = getProductBySlug(params.slug);
+    const product = readCatalog().find((item) => item.slug === params.slug);
     if (!product) throw notFound();
     return { product };
   },
@@ -71,11 +73,25 @@ const bullets = [
 ];
 
 function ProductPage() {
-  const { product } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const { product: loaderProduct } = Route.useLoaderData();
+  const { products } = useCatalog();
+  const product = products.find((item) => item.slug === slug) ?? loaderProduct;
   const [size, setSize] = useState<string>(sizes[2] ?? "3-4Y");
   const [qty, setQty] = useState(1);
   const { addItem } = useCart();
   const navigate = useNavigate();
+
+  if (!product) {
+    return (
+      <div className="p-16 text-center">
+        <h1 className="text-2xl font-extrabold text-foreground">Product not found</h1>
+        <Link to="/" className="mt-4 inline-block font-bold text-primary underline">
+          Back to shop
+        </Link>
+      </div>
+    );
+  }
 
   function handleAdd() {
     addItem({
@@ -118,23 +134,6 @@ function ProductPage() {
                 height={1000}
                 className="aspect-square w-full object-cover"
               />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              {related.slice(0, 2).map((thumb) => (
-                <div
-                  key={thumb.id}
-                  className="overflow-hidden rounded-2xl border border-border bg-muted"
-                >
-                  <img
-                    src={thumb.image}
-                    alt={`${product.title} detail`}
-                    width={600}
-                    height={600}
-                    loading="lazy"
-                    className="aspect-square w-full object-cover"
-                  />
-                </div>
-              ))}
             </div>
           </div>
 
