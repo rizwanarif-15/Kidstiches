@@ -9,7 +9,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ProductCard } from "@/components/ProductCard";
 import { pkr, sizes, type Product } from "@/data/products";
 import { readCatalog, useCatalog } from "@/lib/catalog";
-import sizeChart from "@/assets/size-chart.webp.asset.json";
+import sizeChartImg from "@/assets/size-chart.jpg";
 
 export const Route = createFileRoute("/product/$slug")({
   ssr: false,
@@ -294,14 +294,20 @@ function ProductPage() {
             </p>
 
             {/* Size chart */}
-            <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-sm card-soft">
+              <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-3">
+                <Ruler className="h-4 w-4 text-primary" />
+                <span className="text-xs font-extrabold uppercase tracking-wider text-foreground">
+                  Size Guide & Measurements
+                </span>
+              </div>
               <img
-                src={sizeChart.url}
-                alt="Kids Stitch t-shirt size chart with age, length, chest and sleeve measurements"
+                src={sizeChartImg}
+                alt="Kids Stitch size guide with age, chest, length, and sleeve measurements"
                 width={1080}
-                height={1350}
+                height={1440}
                 loading="lazy"
-                className="w-full"
+                className="w-full object-contain"
               />
             </div>
 

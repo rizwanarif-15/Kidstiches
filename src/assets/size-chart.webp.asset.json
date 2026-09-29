@@ -2,10 +2,10 @@
   "version": 1,
   "asset_id": "7d632292-623f-4ae1-9b63-214884c43a3c",
   "project_id": "33704d61-e7ef-4de1-9470-30295b89c6ab",
-  "url": "/__l5e/assets-v1/7d632292-623f-4ae1-9b63-214884c43a3c/size-chart.webp",
+  "url": "/size-chart.jpg",
   "r2_key": "a/v1/33704d61-e7ef-4de1-9470-30295b89c6ab/7d632292-623f-4ae1-9b63-214884c43a3c/size-chart.webp",
-  "original_filename": "size-chart.webp",
+  "original_filename": "size-chart.jpg",
   "size": 65502,
-  "content_type": "image/webp",
+  "content_type": "image/jpeg",
   "created_at": "2026-07-31T17:41:55Z"
 }
