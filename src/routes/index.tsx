@@ -168,9 +168,19 @@ function Index() {
 
         <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {displayedProducts.length === 0 ? (
-            <p className="col-span-full py-8 text-center text-sm text-muted-foreground">
-              No products found in {selectedCategory} collection.
-            </p>
+            <div className="col-span-full rounded-3xl border border-dashed border-border bg-card/60 p-12 text-center card-soft">
+              <Sparkles className="mx-auto h-8 w-8 text-primary/60" />
+              <p className="mt-3 text-base font-extrabold text-foreground">
+                {products.length === 0
+                  ? "New collection coming soon!"
+                  : `No products currently in ${selectedCategory} collection.`}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {products.length === 0
+                  ? "We are currently preparing fresh arrivals for you. Check back shortly!"
+                  : "Try checking another category above."}
+              </p>
+            </div>
           ) : (
             displayedProducts.map((product) => <ProductCard key={product.id} product={product} />)
           )}

@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { products as seedProducts, type Product } from "@/data/products";
+import { type Product } from "@/data/products";
 import { CATALOG_STORAGE_KEY, readCatalog, slugify } from "@/lib/catalog-storage";
 
 export { slugify, readCatalog, CATALOG_STORAGE_KEY };
@@ -21,6 +21,7 @@ type CatalogValue = {
   addProduct: (input: Omit<Product, "id">) => Product;
   updateProduct: (id: string, patch: Partial<Omit<Product, "id">>) => Product | null;
   removeProduct: (id: string) => void;
+  clearAllProducts: () => void;
 };
 
 const CatalogContext = createContext<CatalogValue | null>(null);
@@ -37,7 +38,7 @@ function persistCatalog(products: Product[]) {
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
-  const [products, setProducts] = useState<Product[]>(seedProducts);
+  const [products, setProducts] = useState<Product[]>([]);
 
   useEffect(() => {
     setProducts(readCatalog());
@@ -100,9 +101,24 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const clearAllProducts = useCallback(() => {
+    setProducts([]);
+    persistCatalog([]);
+    toast.success("All products removed from store");
+  }, []);
+
   const value = useMemo<CatalogValue>(
-    () => ({ ready, products, getBySlug, getById, addProduct, updateProduct, removeProduct }),
-    [ready, products, getBySlug, getById, addProduct, updateProduct, removeProduct],
+    () => ({
+      ready,
+      products,
+      getBySlug,
+      getById,
+      addProduct,
+      updateProduct,
+      removeProduct,
+      clearAllProducts,
+    }),
+    [ready, products, getBySlug, getById, addProduct, updateProduct, removeProduct, clearAllProducts],
   );
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;

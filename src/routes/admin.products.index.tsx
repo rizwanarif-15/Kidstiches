@@ -34,7 +34,7 @@ function isProductInTab(product: Product, tab: CategoryTab): boolean {
 }
 
 function AdminProductsPage() {
-  const { products, removeProduct } = useCatalog();
+  const { products, removeProduct, clearAllProducts } = useCatalog();
   const [activeTab, setActiveTab] = useState<CategoryTab>("all");
   const [search, setSearch] = useState("");
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -88,12 +88,30 @@ function AdminProductsPage() {
             Manage your store catalog by category. Changes appear on the storefront immediately.
           </p>
         </div>
-        <Button asChild className="rounded-full font-extrabold shadow-sm">
-          <Link to="/admin/products/new" search={{ category: targetCategory }}>
-            <Plus className="h-4 w-4" />
-            Add {targetCategory ? `${targetCategory} Product` : "Product"}
-          </Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {products.length > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-full font-bold text-destructive hover:bg-destructive/10"
+              onClick={() => {
+                if (window.confirm("Are you sure you want to delete ALL products from your store? This cannot be undone.")) {
+                  clearAllProducts();
+                }
+              }}
+            >
+              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+              Delete all products
+            </Button>
+          )}
+          <Button asChild className="rounded-full font-extrabold shadow-sm">
+            <Link to="/admin/products/new" search={{ category: targetCategory }}>
+              <Plus className="h-4 w-4" />
+              Add {targetCategory ? `${targetCategory} Product` : "Product"}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Category Tabs */}
@@ -158,22 +176,26 @@ function AdminProductsPage() {
       {/* Products Table */}
       {filteredProducts.length === 0 ? (
         <div className="mt-8 rounded-3xl border border-border bg-card px-6 py-16 text-center card-soft">
-          <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-muted text-muted-foreground">
+          <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary">
             <Tag className="h-6 w-6" />
           </div>
-          <p className="mt-3 font-extrabold text-foreground">
-            {search.trim()
-              ? `No products match "${search}"`
-              : activeTab === "sale"
-                ? "No products currently on sale"
-                : `No products in ${activeTab.toUpperCase()} category`}
+          <p className="mt-3 text-lg font-extrabold text-foreground">
+            {products.length === 0
+              ? "No products added yet"
+              : search.trim()
+                ? `No products match "${search}"`
+                : activeTab === "sale"
+                  ? "No products currently on sale"
+                  : `No products in ${activeTab.toUpperCase()} category`}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {search.trim()
-              ? "Try adjusting your search query."
-              : `Add a new item to populate the ${activeTab} collection.`}
+            {products.length === 0
+              ? "All dummy products have been removed. Click below to add your first real product!"
+              : search.trim()
+                ? "Try adjusting your search query."
+                : `Add a new item to populate the ${activeTab} collection.`}
           </p>
-          <Button asChild className="mt-5 rounded-full font-extrabold">
+          <Button asChild className="mt-5 rounded-full font-extrabold shadow-sm">
             <Link to="/admin/products/new" search={{ category: targetCategory }}>
               <Plus className="mr-1.5 h-4 w-4" />
               Add {targetCategory ? `${targetCategory} Product` : "Product"}

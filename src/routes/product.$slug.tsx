@@ -82,6 +82,8 @@ function ProductPage() {
   const { addItem } = useCart();
   const navigate = useNavigate();
 
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
   if (!product) {
     return (
       <div className="p-16 text-center">
@@ -93,11 +95,23 @@ function ProductPage() {
     );
   }
 
+  const galleryImages: string[] =
+    product.images && product.images.length > 0
+      ? product.images
+      : product.image
+        ? [product.image]
+        : [];
+
+  const activeImage =
+    selectedImage && galleryImages.includes(selectedImage)
+      ? selectedImage
+      : galleryImages[0] ?? product.image;
+
   function handleAdd() {
     addItem({
       slug: product.slug,
       title: product.title,
-      image: product.image,
+      image: activeImage || product.image,
       price: product.price,
       size,
       qty,
@@ -125,16 +139,44 @@ function ProductPage() {
 
         <div className="grid gap-10 lg:grid-cols-2">
           {/* Gallery */}
-          <div className="grid gap-4">
-            <div className="overflow-hidden rounded-2xl border border-border bg-muted">
+          <div className="grid gap-3">
+            <div className="overflow-hidden rounded-3xl border border-border bg-muted shadow-sm">
               <img
-                src={product.image}
+                src={activeImage}
                 alt={product.title}
                 width={1000}
                 height={1000}
-                className="aspect-square w-full object-cover"
+                className="aspect-square w-full object-cover transition duration-300"
               />
             </div>
+
+            {/* Thumbnails row */}
+            {galleryImages.length > 1 && (
+              <div className="flex gap-3 overflow-x-auto pb-2 pt-1">
+                {galleryImages.map((img, idx) => {
+                  const isCurrent = img === activeImage;
+                  return (
+                    <button
+                      type="button"
+                      key={`${idx}-${img.slice(0, 32)}`}
+                      onClick={() => setSelectedImage(img)}
+                      className={`relative aspect-square w-20 flex-shrink-0 overflow-hidden rounded-2xl border-2 transition-all ${
+                        isCurrent
+                          ? "border-primary ring-2 ring-primary/30"
+                          : "border-border opacity-70 hover:border-foreground/30 hover:opacity-100"
+                      }`}
+                      aria-label={`View photo ${idx + 1}`}
+                    >
+                      <img
+                        src={img}
+                        alt={`${product.title} thumbnail ${idx + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Details */}
