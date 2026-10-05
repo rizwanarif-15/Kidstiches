@@ -139,11 +139,11 @@ function ProductPage() {
           <span className="text-foreground">{product.title}</span>
         </nav>
 
-        <div className="grid gap-6 lg:gap-10 lg:grid-cols-2">
+        <div className="grid gap-6 lg:gap-10 lg:grid-cols-2 items-start">
           {/* ── Gallery with swipe support ── */}
-          <div className="grid gap-3">
+          <div className="flex flex-col gap-3 w-full lg:sticky lg:top-24">
             <div
-              className="relative overflow-hidden rounded-3xl border border-border bg-muted shadow-sm select-none"
+              className="relative aspect-square w-full overflow-hidden rounded-3xl border border-border bg-muted shadow-sm select-none"
               onTouchStart={(e) => { touchStartX.current = e.touches[0]?.clientX ?? null; }}
               onTouchMove={(e) => { touchEndX.current = e.touches[0]?.clientX ?? null; }}
               onTouchEnd={() => {
@@ -164,7 +164,7 @@ function ProductPage() {
                 alt={product.title}
                 width={1000}
                 height={1000}
-                className="aspect-square w-full object-cover transition-opacity duration-300"
+                className="h-full w-full object-cover transition-opacity duration-300"
               />
               {/* Prev/Next arrows */}
               {galleryImages.length > 1 && (
@@ -212,7 +212,7 @@ function ProductPage() {
 
             {/* Thumbnails */}
             {galleryImages.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto pb-1 pt-0.5 sm:gap-3">
+              <div className="flex gap-2.5 overflow-x-auto pb-1 pt-0.5 sm:gap-3 items-center">
                 {galleryImages.map((img, idx) => {
                   const isCurrent = img === activeImage;
                   return (
@@ -221,7 +221,7 @@ function ProductPage() {
                       key={`${idx}-${img.slice(0, 20)}`}
                       onClick={() => setSelectedImage(img)}
                       className={[
-                        "relative aspect-square w-16 flex-shrink-0 overflow-hidden rounded-xl border-2 transition-all sm:w-20 sm:rounded-2xl",
+                        "relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 aspect-square overflow-hidden rounded-xl border-2 transition-all sm:rounded-2xl",
                         isCurrent
                           ? "border-primary ring-2 ring-primary/30"
                           : "border-border opacity-60 hover:opacity-100",
