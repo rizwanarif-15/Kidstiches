@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { createFileRoute, notFound, Link, useNavigate } from "@tanstack/react-router";
-import { Minus, Plus, Share2, Truck, Sparkles, Shirt, Ruler } from "lucide-react";
+import { Minus, Plus, Share2, Truck, Sparkles, Shirt, Ruler, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
@@ -83,6 +83,8 @@ function ProductPage() {
   const navigate = useNavigate();
 
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
 
   if (!product) {
     return (
@@ -137,34 +139,93 @@ function ProductPage() {
           <span className="text-foreground">{product.title}</span>
         </nav>
 
-        <div className="grid gap-10 lg:grid-cols-2">
-          {/* Gallery */}
+        <div className="grid gap-6 lg:gap-10 lg:grid-cols-2">
+          {/* ── Gallery with swipe support ── */}
           <div className="grid gap-3">
-            <div className="overflow-hidden rounded-3xl border border-border bg-muted shadow-sm">
+            <div
+              className="relative overflow-hidden rounded-3xl border border-border bg-muted shadow-sm select-none"
+              onTouchStart={(e) => { touchStartX.current = e.touches[0]?.clientX ?? null; }}
+              onTouchMove={(e) => { touchEndX.current = e.touches[0]?.clientX ?? null; }}
+              onTouchEnd={() => {
+                if (touchStartX.current === null || touchEndX.current === null) return;
+                const diff = touchStartX.current - touchEndX.current;
+                if (Math.abs(diff) > 40) {
+                  const idx = diff > 0
+                    ? (galleryImages.indexOf(activeImage) + 1) % galleryImages.length
+                    : (galleryImages.indexOf(activeImage) - 1 + galleryImages.length) % galleryImages.length;
+                  setSelectedImage(galleryImages[idx] ?? null);
+                }
+                touchStartX.current = null;
+                touchEndX.current = null;
+              }}
+            >
               <img
                 src={activeImage}
                 alt={product.title}
                 width={1000}
                 height={1000}
-                className="aspect-square w-full object-cover transition duration-300"
+                className="aspect-square w-full object-cover transition-opacity duration-300"
               />
+              {/* Prev/Next arrows */}
+              {galleryImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous image"
+                    onClick={() => {
+                      const cur = galleryImages.indexOf(activeImage);
+                      setSelectedImage(galleryImages[(cur - 1 + galleryImages.length) % galleryImages.length] ?? null);
+                    }}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-10 grid h-9 w-9 place-items-center rounded-full bg-background/85 shadow backdrop-blur-sm transition-opacity opacity-80 hover:opacity-100 active:scale-95"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next image"
+                    onClick={() => {
+                      const cur = galleryImages.indexOf(activeImage);
+                      setSelectedImage(galleryImages[(cur + 1) % galleryImages.length] ?? null);
+                    }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-10 grid h-9 w-9 place-items-center rounded-full bg-background/85 shadow backdrop-blur-sm transition-opacity opacity-80 hover:opacity-100 active:scale-95"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                  {/* Dot indicators */}
+                  <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10">
+                    {galleryImages.map((img, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        aria-label={`Image ${idx + 1}`}
+                        onClick={() => setSelectedImage(img)}
+                        className={[
+                          "h-1.5 rounded-full shadow transition-all duration-300",
+                          img === activeImage ? "w-5 bg-white" : "w-1.5 bg-white/55",
+                        ].join(" ")}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
 
-            {/* Thumbnails row */}
+            {/* Thumbnails */}
             {galleryImages.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-2 pt-1">
+              <div className="flex gap-2 overflow-x-auto pb-1 pt-0.5 sm:gap-3">
                 {galleryImages.map((img, idx) => {
                   const isCurrent = img === activeImage;
                   return (
                     <button
                       type="button"
-                      key={`${idx}-${img.slice(0, 32)}`}
+                      key={`${idx}-${img.slice(0, 20)}`}
                       onClick={() => setSelectedImage(img)}
-                      className={`relative aspect-square w-20 flex-shrink-0 overflow-hidden rounded-2xl border-2 transition-all ${
+                      className={[
+                        "relative aspect-square w-16 flex-shrink-0 overflow-hidden rounded-xl border-2 transition-all sm:w-20 sm:rounded-2xl",
                         isCurrent
                           ? "border-primary ring-2 ring-primary/30"
-                          : "border-border opacity-70 hover:border-foreground/30 hover:opacity-100"
-                      }`}
+                          : "border-border opacity-60 hover:opacity-100",
+                      ].join(" ")}
                       aria-label={`View photo ${idx + 1}`}
                     >
                       <img
