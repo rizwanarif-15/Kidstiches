@@ -1,4 +1,4 @@
-import {
+﻿import {
   createContext,
   useCallback,
   useContext,
@@ -35,10 +35,10 @@ type CatalogValue = {
   products: Product[];
   getBySlug: (slug: string) => Product | undefined;
   getById: (id: string) => Product | undefined;
-  addProduct: (input: Omit<Product, "id">) => Product;
-  updateProduct: (id: string, patch: Partial<Omit<Product, "id">>) => Product | null;
-  removeProduct: (id: string) => void;
-  clearAllProducts: () => void;
+  addProduct: (input: Omit<Product, "id">) => Promise<Product>;
+  updateProduct: (id: string, patch: Partial<Omit<Product, "id">>) => Promise<Product | null>;
+  removeProduct: (id: string) => Promise<void>;
+  clearAllProducts: () => Promise<void>;
 };
 
 const CatalogContext = createContext<CatalogValue | null>(null);
@@ -81,13 +81,9 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     [products],
   );
 
-  // Add product — sends to backend and updates local state immediately
-  const addProduct = useCallback((input: Omit<Product, "id">) => {
+  // Add product - saves to backend first, then updates local state
+  const addProduct = useCallback(async (input: Omit<Product, "id">): Promise<Product> => {
     const slug = slugify(input.slug || input.title);
-    const optimistic: Product = { ...input, id: `temp-${Date.now()}`, slug };
-
-    // Optimistic add
-    setProducts((prev) => [optimistic, ...prev]);
 
     const createPayload: Omit<ApiProduct, "id"> = {
       slug,
@@ -96,44 +92,27 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       price: Number(input.price),
       compareAt: input.compareAt != null ? Number(input.compareAt) : null,
       image: input.image,
-      images: input.images ?? [input.image],
+      images: input.images && input.images.length > 0 ? input.images : [input.image],
       badge: input.badge != null ? input.badge : null,
       description: input.description,
     };
 
-    productsApi
-      .create(createPayload)
-      .then((res) => {
-        const saved = toProduct(res.data);
-        // Replace optimistic entry with real server response
-        setProducts((prev) =>
-          prev.map((p) => (p.id === optimistic.id ? saved : p)),
-        );
-        toast.success(`"${saved.title}" added to catalog`);
-      })
-      .catch(() => {
-        // Rollback optimistic on failure
-        setProducts((prev) => prev.filter((p) => p.id !== optimistic.id));
-        toast.error("Failed to save product to server");
-      });
-
-    return optimistic;
+    try {
+      const res = await productsApi.create(createPayload);
+      const saved = toProduct(res.data);
+      setProducts((prev) => [saved, ...prev.filter((p) => p.id !== saved.id)]);
+      toast.success(`"${saved.title}" added to catalog`);
+      return saved;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to save product to server";
+      toast.error("Failed to save product to server", { description: msg });
+      throw err;
+    }
   }, []);
 
-  // Update product — syncs to backend
+  // Update product - syncs to backend
   const updateProduct = useCallback(
-    (id: string, patch: Partial<Omit<Product, "id">>) => {
-      let updated: Product | null = null;
-      setProducts((prev) => {
-        const next = prev.map((p) => {
-          if (p.id !== id) return p;
-          updated = { ...p, ...patch, id: p.id };
-          return updated;
-        });
-        return next;
-      });
-
-      // Build a clean patch with only defined fields (strict TS exactOptionalPropertyTypes)
+    async (id: string, patch: Partial<Omit<Product, "id">>): Promise<Product | null> => {
       const apiPatch: Record<string, unknown> = {};
       if (patch.slug !== undefined) apiPatch["slug"] = patch.slug;
       if (patch.title !== undefined) apiPatch["title"] = patch.title;
@@ -145,31 +124,44 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       if (patch.description !== undefined) apiPatch["description"] = patch.description;
       if ("compareAt" in patch) apiPatch["compareAt"] = patch.compareAt != null ? Number(patch.compareAt) : null;
 
-      productsApi.update(id, apiPatch as Partial<Omit<ApiProduct, "id">>).catch(() => {
-        toast.error("Failed to update product on server");
-      });
-
-      return updated;
+      try {
+        const res = await productsApi.update(id, apiPatch as Partial<Omit<ApiProduct, "id">>);
+        const saved = toProduct(res.data);
+        setProducts((prev) => prev.map((p) => (p.id === id ? saved : p)));
+        toast.success("Product updated successfully");
+        return saved;
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Failed to update product on server";
+        toast.error("Failed to update product on server", { description: msg });
+        throw err;
+      }
     },
     [],
   );
 
-  // Remove product — syncs to backend
-  const removeProduct = useCallback((id: string) => {
-    setProducts((prev) => prev.filter((p) => p.id !== id));
-    productsApi.remove(id).catch(() => {
-      toast.error("Failed to delete product from server");
-    });
+  // Remove product - syncs to backend
+  const removeProduct = useCallback(async (id: string): Promise<void> => {
+    try {
+      await productsApi.remove(id);
+      setProducts((prev) => prev.filter((p) => p.id !== id));
+      toast.success("Product deleted successfully");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to delete product";
+      toast.error("Failed to delete product from server", { description: msg });
+      throw err;
+    }
   }, []);
 
-  // Clear all (admin action) — removes one by one from backend
-  const clearAllProducts = useCallback(() => {
+  // Clear all (admin action) - removes one by one from backend
+  const clearAllProducts = useCallback(async (): Promise<void> => {
     const ids = products.map((p) => p.id);
-    setProducts([]);
-    Promise.all(ids.map((id) => productsApi.remove(id))).catch(() => {
+    try {
+      await Promise.all(ids.map((id) => productsApi.remove(id)));
+      setProducts([]);
+      toast.success("All products removed");
+    } catch {
       toast.error("Some products could not be removed from server");
-    });
-    toast.success("All products removed");
+    }
   }, [products]);
 
   const value = useMemo<CatalogValue>(
@@ -191,6 +183,6 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
 export function useCatalog() {
   const ctx = useContext(CatalogContext);
-  if (!ctx) throw new Error("useCatalog must be used within CatalogProvider");
+  if (!ctx) throw new Error("useCatalog must be used within a CatalogProvider");
   return ctx;
 }

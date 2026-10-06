@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+﻿import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ImagePlus, Star, Trash2, Upload } from "lucide-react";
+import { ImagePlus, Star, Trash2, Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -92,7 +92,7 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
     toast.info("Set as main cover image");
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextTitle = title.trim();
     const nextSlug = slugify(slug || nextTitle);
@@ -150,15 +150,19 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
       images,
     };
 
-    if (isEdit && product) {
-      updateProduct(product.id, payload);
-      toast.success("Product updated", { description: "The storefront will show the new details." });
-    } else {
-      addProduct(payload);
-      toast.success("Product added", { description: "It now appears on the shop page." });
+    try {
+      if (isEdit && product) {
+        await updateProduct(product.id, payload);
+      } else {
+        await addProduct(payload);
+      }
+      void navigate({ to: "/admin/products" });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to save product to server";
+      setError(msg);
+    } finally {
+      setSaving(false);
     }
-
-    void navigate({ to: "/admin/products" });
   }
 
   return (
@@ -172,6 +176,7 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
             onChange={(event) => onTitleChange(event.target.value)}
             className="mt-1.5 rounded-xl"
             maxLength={80}
+            disabled={saving}
           />
         </div>
         <div>
@@ -183,9 +188,13 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
               setSlugLocked(true);
               setSlug(event.target.value);
             }}
-            className="mt-1.5 rounded-xl"
+            className="mt-1.5 rounded-xl font-mono text-xs"
             maxLength={80}
+            disabled={saving}
           />
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            Used in link: /product/{slug || "?"}
+          </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -194,11 +203,12 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
               id="category"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
-              className="mt-1.5 h-9 w-full rounded-xl border border-input bg-transparent px-3 text-sm"
+              disabled={saving}
+              className="mt-1.5 h-10 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {CATEGORIES.map((item) => (
-                <option key={item} value={item}>
-                  {item}
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
                 </option>
               ))}
             </select>
@@ -209,9 +219,10 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
               id="badge"
               value={badge}
               onChange={(event) => setBadge(event.target.value)}
-              placeholder="New, Sale, Eid…"
+              placeholder="New, Sale, Eid..."
               className="mt-1.5 rounded-xl"
               maxLength={20}
+              disabled={saving}
             />
           </div>
         </div>
@@ -225,6 +236,7 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
               value={price}
               onChange={(event) => setPrice(event.target.value)}
               className="mt-1.5 rounded-xl"
+              disabled={saving}
             />
           </div>
           <div>
@@ -236,6 +248,7 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
               value={compareAt}
               onChange={(event) => setCompareAt(event.target.value)}
               className="mt-1.5 rounded-xl"
+              disabled={saving}
             />
           </div>
         </div>
@@ -247,6 +260,7 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
             onChange={(event) => setDescription(event.target.value)}
             className="mt-1.5 min-h-32 rounded-xl"
             maxLength={600}
+            disabled={saving}
           />
         </div>
         {error ? (
@@ -254,8 +268,9 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
             {error}
           </p>
         ) : null}
-        <Button type="submit" size="lg" disabled={saving} className="rounded-full font-extrabold">
-          {isEdit ? "Save changes" : "Add product"}
+        <Button type="submit" size="lg" disabled={saving || uploading} className="rounded-full font-extrabold gap-2">
+          {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+          {saving ? "Saving product..." : isEdit ? "Save changes" : "Add product"}
         </Button>
       </div>
 
@@ -280,14 +295,15 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
                 className="aspect-square w-full object-cover"
               />
               <div className="absolute left-2.5 top-2.5 rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-extrabold text-foreground shadow-sm backdrop-blur-sm">
-                ★ Main cover
+                Main cover
               </div>
               <button
                 type="button"
                 onClick={() => removeImage(0)}
                 aria-label="Remove primary image"
                 title="Remove photo"
-                className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-background/90 text-destructive shadow-sm backdrop-blur-sm transition hover:bg-destructive hover:text-destructive-foreground"
+                disabled={saving}
+                className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-background/90 text-destructive shadow-sm backdrop-blur-sm transition hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -306,7 +322,7 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
         {images.length > 1 ? (
           <div>
             <p className="mb-2 text-xs font-bold text-muted-foreground">
-              All images (click ★ to make cover):
+              All images (click to make cover):
             </p>
             <div className="grid grid-cols-4 gap-2">
               {images.map((img, index) => {
@@ -334,7 +350,8 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
                           onClick={() => setAsPrimary(index)}
                           title="Set as main cover"
                           aria-label={`Set image ${index + 1} as main cover`}
-                          className="flex h-6 w-6 items-center justify-center rounded-full bg-background text-foreground transition hover:bg-primary hover:text-primary-foreground"
+                          disabled={saving}
+                          className="flex h-6 w-6 items-center justify-center rounded-full bg-background text-foreground transition hover:bg-primary hover:text-primary-foreground disabled:opacity-50"
                         >
                           <Star className="h-3 w-3" />
                         </button>
@@ -344,7 +361,8 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
                         onClick={() => removeImage(index)}
                         title="Remove image"
                         aria-label={`Remove image ${index + 1}`}
-                        className="flex h-6 w-6 items-center justify-center rounded-full bg-background text-destructive transition hover:bg-destructive hover:text-destructive-foreground"
+                        disabled={saving}
+                        className="flex h-6 w-6 items-center justify-center rounded-full bg-background text-destructive transition hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -386,7 +404,7 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
             type="file"
             multiple
             accept="image/*"
-            disabled={uploading}
+            disabled={uploading || saving}
             className="hidden"
             onChange={(event) => {
               void onFiles(event.target.files);
@@ -394,7 +412,7 @@ export function ProductForm({ product, defaultCategory }: ProductFormProps) {
             }}
           />
           <p className="mt-2 text-center text-[11px] text-muted-foreground">
-            Select multiple JPG or PNG files (under 1.5 MB each).
+            Select multiple JPG or PNG files (under 5 MB each, auto-compressed).
           </p>
         </div>
       </div>
