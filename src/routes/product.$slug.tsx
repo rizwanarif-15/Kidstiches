@@ -1,6 +1,6 @@
-import { useState, useRef } from "react";
-import { createFileRoute, notFound, Link, useNavigate } from "@tanstack/react-router";
-import { Minus, Plus, Share2, Truck, Sparkles, Shirt, Ruler, ChevronLeft, ChevronRight } from "lucide-react";
+﻿import { useState, useRef, useEffect } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Minus, Plus, Share2, Truck, Sparkles, Shirt, Ruler, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
@@ -8,38 +8,12 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ProductCard } from "@/components/ProductCard";
 import { pkr, sizes, type Product } from "@/data/products";
-import { readCatalog, useCatalog } from "@/lib/catalog";
+import { useCatalog } from "@/lib/catalog";
+import { productsApi } from "@/lib/api";
 import sizeChartImg from "@/assets/size-chart.jpg";
 
 export const Route = createFileRoute("/product/$slug")({
   ssr: false,
-  loader: ({ params }) => {
-    const product = readCatalog().find((item) => item.slug === params.slug);
-    if (!product) throw notFound();
-    return { product };
-  },
-  head: ({ loaderData }) => {
-    if (!loaderData) {
-      return {
-        meta: [
-          { title: "Product unavailable — Kids Stitch" },
-          { name: "robots", content: "noindex" },
-        ],
-      };
-    }
-    const { product } = loaderData;
-    const title = `${product.title} — Kids Stitch`;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: product.description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: product.description },
-        { property: "og:type", content: "product" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-    };
-  },
   component: ProductPage,
   errorComponent: ({ error }) => (
     <div className="p-10 text-center" role="alert">
@@ -74,9 +48,11 @@ const bullets = [
 
 function ProductPage() {
   const { slug } = Route.useParams();
-  const { product: loaderProduct } = Route.useLoaderData();
-  const { products } = useCatalog();
-  const product = products.find((item) => item.slug === slug) ?? loaderProduct;
+  const { products, ready } = useCatalog();
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFoundState, setNotFoundState] = useState(false);
+
   const [size, setSize] = useState<string>(sizes[2] ?? "3-4Y");
   const [qty, setQty] = useState(1);
   const { addItem } = useCart();
@@ -86,16 +62,84 @@ function ProductPage() {
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
 
-  if (!product) {
+  useEffect(() => {
+    // 1. Try finding in current loaded catalog
+    const found = products.find((item) => item.slug === slug);
+    if (found) {
+      setProduct(found);
+      setLoading(false);
+      return;
+    }
+
+    // 2. If catalog is ready and not found, or catalog is still loading, fetch directly by slug from backend
+    let cancelled = false;
+    productsApi
+      .getBySlug(slug)
+      .then((res) => {
+        if (!cancelled && res?.data) {
+          const p = res.data;
+          setProduct({
+            id: p.id,
+            slug: p.slug,
+            title: p.title,
+            category: p.category,
+            price: Number(p.price),
+            compareAt: p.compareAt != null ? Number(p.compareAt) : undefined,
+            image: p.image,
+            images: p.images ?? [p.image],
+            badge: p.badge ?? undefined,
+            description: p.description,
+          });
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled && ready) {
+          setNotFoundState(true);
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, products, ready]);
+
+  if (loading && !product) {
     return (
-      <div className="p-16 text-center">
-        <h1 className="text-2xl font-extrabold text-foreground">Product not found</h1>
-        <Link to="/" className="mt-4 inline-block font-bold text-primary underline">
-          Back to shop
-        </Link>
+      <div className="min-h-screen bg-background">
+        <SiteHeader />
+        <div className="flex h-96 flex-col items-center justify-center gap-3">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-sm font-bold text-muted-foreground">Loading product details...</p>
+        </div>
+        <SiteFooter />
       </div>
     );
   }
+
+  if (notFoundState || !product) {
+    return (
+      <div className="min-h-screen bg-background">
+        <SiteHeader />
+        <div className="p-16 text-center">
+          <h1 className="text-2xl font-extrabold text-foreground">Product not found</h1>
+          <p className="mt-2 text-sm text-muted-foreground">This product might have been removed or the URL is incorrect.</p>
+          <Link to="/" className="mt-4 inline-block font-bold text-primary underline">
+            Back to shop
+          </Link>
+        </div>
+        <SiteFooter />
+      </div>
+    );
+  }
+
+  const related = products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
+
+  const discount =
+    product.compareAt && product.compareAt > product.price
+      ? Math.round(((product.compareAt - product.price) / product.compareAt) * 100)
+      : null;
 
   const galleryImages: string[] =
     product.images && product.images.length > 0
@@ -104,98 +148,92 @@ function ProductPage() {
         ? [product.image]
         : [];
 
-  const activeImage =
-    selectedImage && galleryImages.includes(selectedImage)
-      ? selectedImage
-      : galleryImages[0] ?? product.image;
+  const activeImage = selectedImage ?? galleryImages[0] ?? product.image;
+  const activeIndex = galleryImages.indexOf(activeImage);
+
+  function prevImage() {
+    if (galleryImages.length <= 1) return;
+    const nextIdx = activeIndex <= 0 ? galleryImages.length - 1 : activeIndex - 1;
+    setSelectedImage(galleryImages[nextIdx] ?? null);
+  }
+
+  function nextImage() {
+    if (galleryImages.length <= 1) return;
+    const nextIdx = activeIndex >= galleryImages.length - 1 ? 0 : activeIndex + 1;
+    setSelectedImage(galleryImages[nextIdx] ?? null);
+  }
+
+  function handleTouchStart(e: React.TouchEvent) {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  }
+
+  function handleTouchEnd(e: React.TouchEvent) {
+    touchEndX.current = e.changedTouches[0]?.clientX ?? null;
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    const diff = touchStartX.current - touchEndX.current;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) nextImage();
+      else prevImage();
+    }
+    touchStartX.current = null;
+    touchEndX.current = null;
+  }
 
   function handleAdd() {
+    if (!product) return;
     addItem({
       slug: product.slug,
       title: product.title,
-      image: activeImage || product.image,
       price: product.price,
+      image: product.image,
       size,
       qty,
     });
-    toast.success(`${product.title} added to cart`, { description: `Size ${size} · Qty ${qty}` });
+    toast.success(`Added ${product.title} (${size}) to cart`);
   }
-
-  const related: Product[] = products.filter((p) => p.slug !== product.slug).slice(0, 4);
-  const discount = product.compareAt
-    ? Math.round(((product.compareAt - product.price) / product.compareAt) * 100)
-    : null;
 
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      <main className="mx-auto max-w-7xl px-4 py-8">
-        <nav className="mb-6 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-          <Link to="/" className="hover:text-primary">
-            Home
-          </Link>
-          <span className="px-2">/</span>
-          <span className="text-foreground">{product.title}</span>
-        </nav>
-
-        <div className="grid gap-6 lg:gap-10 lg:grid-cols-2 items-start">
-          {/* ── Gallery with swipe support ── */}
-          <div className="flex flex-col gap-3 w-full lg:sticky lg:top-24">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-2">
+          {/* Gallery */}
+          <div className="space-y-4">
             <div
-              className="relative aspect-square w-full overflow-hidden rounded-3xl border border-border bg-muted shadow-sm select-none"
-              onTouchStart={(e) => { touchStartX.current = e.touches[0]?.clientX ?? null; }}
-              onTouchMove={(e) => { touchEndX.current = e.touches[0]?.clientX ?? null; }}
-              onTouchEnd={() => {
-                if (touchStartX.current === null || touchEndX.current === null) return;
-                const diff = touchStartX.current - touchEndX.current;
-                if (Math.abs(diff) > 40) {
-                  const idx = diff > 0
-                    ? (galleryImages.indexOf(activeImage) + 1) % galleryImages.length
-                    : (galleryImages.indexOf(activeImage) - 1 + galleryImages.length) % galleryImages.length;
-                  setSelectedImage(galleryImages[idx] ?? null);
-                }
-                touchStartX.current = null;
-                touchEndX.current = null;
-              }}
+              className="relative aspect-square overflow-hidden rounded-3xl border border-border bg-card shadow-sm card-soft select-none"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
             >
               <img
                 src={activeImage}
                 alt={product.title}
-                width={1000}
-                height={1000}
-                className="h-full w-full object-cover transition-opacity duration-300"
+                className="h-full w-full object-cover transition-all duration-300"
               />
-              {/* Prev/Next arrows */}
+
               {galleryImages.length > 1 && (
                 <>
                   <button
                     type="button"
                     aria-label="Previous image"
-                    onClick={() => {
-                      const cur = galleryImages.indexOf(activeImage);
-                      setSelectedImage(galleryImages[(cur - 1 + galleryImages.length) % galleryImages.length] ?? null);
-                    }}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 z-10 grid h-9 w-9 place-items-center rounded-full bg-background/85 shadow backdrop-blur-sm transition-opacity opacity-80 hover:opacity-100 active:scale-95"
+                    onClick={prevImage}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-background/80 text-foreground shadow backdrop-blur-sm transition hover:bg-background"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                   <button
                     type="button"
                     aria-label="Next image"
-                    onClick={() => {
-                      const cur = galleryImages.indexOf(activeImage);
-                      setSelectedImage(galleryImages[(cur + 1) % galleryImages.length] ?? null);
-                    }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 z-10 grid h-9 w-9 place-items-center rounded-full bg-background/85 shadow backdrop-blur-sm transition-opacity opacity-80 hover:opacity-100 active:scale-95"
+                    onClick={nextImage}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-background/80 text-foreground shadow backdrop-blur-sm transition hover:bg-background"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
-                  {/* Dot indicators */}
-                  <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10">
+
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
                     {galleryImages.map((img, idx) => (
                       <button
-                        key={idx}
+                        key={`${idx}-${img.slice(0, 16)}`}
                         type="button"
                         aria-label={`Image ${idx + 1}`}
                         onClick={() => setSelectedImage(img)}
@@ -243,7 +281,7 @@ function ProductPage() {
           {/* Details */}
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-accent">
-              Kids Stitch · {product.category}
+              Kids Stitch • {product.category}
             </p>
             <h1 className="mt-2 text-3xl font-extrabold uppercase leading-tight text-foreground sm:text-4xl">
               {product.title}
@@ -346,7 +384,7 @@ function ProductPage() {
             </div>
 
             <div className="mt-6 rounded-2xl bg-muted px-4 py-3 text-sm font-bold text-foreground">
-              Fast delivery across Pakistan — cash on delivery available.
+              Fast delivery across Pakistan • cash on delivery available.
             </div>
 
             <p className="mt-6 text-sm text-muted-foreground">
@@ -383,14 +421,16 @@ function ProductPage() {
         </div>
 
         {/* Related */}
-        <section className="mt-16">
-          <h2 className="text-2xl font-extrabold text-foreground">You may also like</h2>
-          <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </section>
+        {related.length > 0 && (
+          <section className="mt-16">
+            <h2 className="text-2xl font-extrabold text-foreground">You may also like</h2>
+            <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+              {related.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       <SiteFooter />
