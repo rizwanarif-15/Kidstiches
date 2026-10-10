@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+﻿import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { TextWidget } from "@livechat/widget-react";
 
 import appCss from "../styles.css?url";
 import logoUrl from "../assets/logo.png";
@@ -82,13 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kids Stitch — Playful Clothing & Apparel" },
+      { title: "Kids Stitch • Playful Clothing & Apparel" },
       {
         name: "description",
         content: "Kids Stitch: colourful, comfy clothing for girls and boys.",
       },
       { name: "author", content: "Kids Stitch" },
-      { property: "og:title", content: "Kids Stitch — Playful Clothing & Apparel" },
+      { property: "og:title", content: "Kids Stitch • Playful Clothing & Apparel" },
       {
         property: "og:description",
         content: "Kids Stitch: colourful, comfy clothing for girls and boys.",
@@ -146,6 +147,8 @@ function RootComponent() {
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
             <Toaster />
+            {/* Text.com / LiveChat customer support widget */}
+            <TextWidget organizationId="5f955429-622b-498e-b250-4a1e55c743ab" />
           </CartProvider>
         </OrdersProvider>
       </CatalogProvider>
