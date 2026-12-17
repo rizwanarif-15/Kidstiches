@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Bell, LayoutDashboard, LogOut, Package, ShoppingBag } from "lucide-react";
+import { Bell, Image, LayoutDashboard, LogOut, Package, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useAdminAuth } from "@/lib/admin-auth";
@@ -45,6 +45,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     { to: "/admin/dashboard" as const, label: "Dashboard", icon: LayoutDashboard, match: "/admin/dashboard" },
     { to: "/admin/products" as const, label: "Products", icon: Package, match: "/admin/products" },
     { to: "/admin/orders" as const, label: "Orders", icon: ShoppingBag, match: "/admin/orders" },
+    { to: "/admin/banners" as const, label: "Banners", icon: Image, match: "/admin/banners" },
   ];
 
   return (
@@ -87,7 +88,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Button type="button" variant="ghost" size="sm" className="rounded-full px-2 font-bold sm:px-3" onClick={logout}><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Log out</span></Button>
           </div>
         </div>
-        <nav aria-label="Admin navigation" className="mx-auto grid max-w-6xl grid-cols-3 gap-1 px-3 pb-2.5 sm:flex sm:gap-2 sm:px-4 sm:pb-3">
+        <nav aria-label="Admin navigation" className="mx-auto grid max-w-6xl grid-cols-2 gap-1 px-3 pb-2.5 min-[440px]:grid-cols-4 sm:flex sm:gap-2 sm:px-4 sm:pb-3">
           {nav.map((item) => {
             const active = item.match === "/admin/products" ? pathname.startsWith("/admin/products") : pathname === item.match;
             return <Link key={item.to} to={item.to} className={`inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-extrabold transition-colors sm:justify-start sm:gap-2 sm:rounded-full sm:px-4 sm:text-sm ${active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted"}`}>
