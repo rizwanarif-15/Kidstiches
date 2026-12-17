@@ -22,20 +22,20 @@ function AdminDashboardPage() {
   const recent = orders.slice(0, 6);
 
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="min-w-0 space-y-7 sm:space-y-0">
+      <div className="flex min-w-0 flex-col items-stretch justify-between gap-3 min-[520px]:flex-row min-[520px]:items-end">
         <div>
-          <h1 className="text-3xl font-extrabold text-foreground">Dashboard</h1>
+          <h1 className="text-2xl font-extrabold text-foreground sm:text-3xl">Dashboard</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Manage products and COD orders. Storefront updates as soon as you save.
           </p>
         </div>
-        <Button asChild className="rounded-full font-extrabold">
+        <Button asChild className="w-full rounded-full font-extrabold min-[520px]:w-auto">
           <Link to="/admin/products/new">Add product</Link>
         </Button>
       </div>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:mt-8 sm:gap-4 lg:grid-cols-4">
         <StatCard icon={Package} label="Products" value={String(products.length)} hint="Live on the shop" />
         <StatCard icon={ShoppingBag} label="Total orders" value={String(orders.length)} hint="From checkout" />
         <StatCard
@@ -47,9 +47,9 @@ function AdminDashboardPage() {
         <StatCard icon={Clock} label="Processing" value={String(processingCount)} hint="In the pipeline" />
       </section>
 
-      <section className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <div>
-          <div className="flex items-center justify-between gap-3">
+      <section className="mt-7 grid min-w-0 grid-cols-1 gap-7 lg:mt-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-8">
+        <div className="min-w-0">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="text-xl font-extrabold text-foreground">Recent orders</h2>
             <Link to="/admin/orders" className="text-sm font-bold text-primary underline underline-offset-4">
               View all
@@ -65,7 +65,7 @@ function AdminDashboardPage() {
           ) : (
             <ul className="mt-4 divide-y divide-border rounded-3xl border border-border bg-card card-soft">
               {recent.map((order) => (
-                <li key={order.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
+                <li key={order.id} className="flex min-w-0 flex-col items-stretch justify-between gap-3 px-3 py-3 sm:flex-row sm:items-center sm:px-4 sm:py-4">
                   <div className="min-w-0">
                     <p className="font-extrabold text-foreground">
                       {order.id}
@@ -80,8 +80,8 @@ function AdminDashboardPage() {
                       {order.items.length === 1 ? "" : "s"}
                     </p>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <p className="text-sm font-extrabold text-foreground">{pkr(order.total)}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end sm:gap-3">
+                    <p className="whitespace-nowrap text-sm font-extrabold text-foreground">{pkr(order.total)}</p>
                     {order.status === "new" ? (
                       <Button
                         size="sm"
@@ -102,8 +102,8 @@ function AdminDashboardPage() {
           )}
         </div>
 
-        <div>
-          <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="text-xl font-extrabold text-foreground">Catalog</h2>
             <Link to="/admin/products" className="text-sm font-bold text-primary underline underline-offset-4">
               Manage
@@ -111,13 +111,13 @@ function AdminDashboardPage() {
           </div>
           <ul className="mt-4 divide-y divide-border rounded-3xl border border-border bg-card card-soft">
             {products.slice(0, 6).map((product) => (
-              <li key={product.id} className="flex items-center gap-3 px-4 py-3">
-                <img src={product.image} alt="" className="h-12 w-12 rounded-xl object-cover" />
+              <li key={product.id} className="flex min-w-0 items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+                <img src={product.image} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover sm:h-12 sm:w-12" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-extrabold text-foreground">{product.title}</p>
                   <p className="text-xs text-muted-foreground">{product.category}</p>
                 </div>
-                <p className="text-sm font-bold text-foreground">{pkr(product.price)}</p>
+                <p className="shrink-0 whitespace-nowrap text-xs font-bold text-foreground sm:text-sm">{pkr(product.price)}</p>
               </li>
             ))}
           </ul>
@@ -125,7 +125,7 @@ function AdminDashboardPage() {
       </section>
 
       {/* Admin Team & Access Management */}
-      <section className="mt-10">
+      <section className="mt-7 min-w-0 sm:mt-10">
         <AdminUserManagement />
       </section>
     </div>
@@ -144,7 +144,7 @@ function StatCard({
   hint: string;
 }) {
   return (
-    <div className="rounded-3xl border border-border bg-card p-5 card-soft">
+    <div className="min-w-0 rounded-3xl border border-border bg-card p-3 card-soft sm:p-5">
       <span className="grid h-10 w-10 place-items-center rounded-full bg-secondary text-secondary-foreground">
         <Icon className="h-5 w-5" />
       </span>
