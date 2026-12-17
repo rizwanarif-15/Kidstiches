@@ -63,10 +63,10 @@ export function SiteHeader() {
           >
             Home
           </Link>
-          <Link to="/" hash="shop" className="text-foreground transition-colors hover:text-primary">
+          <Link to="/girls" className="text-foreground transition-colors hover:text-primary" activeProps={{ className: "text-primary underline underline-offset-8" }}>
             Girls
           </Link>
-          <Link to="/" hash="shop" className="text-foreground transition-colors hover:text-primary">
+          <Link to="/boys" className="text-foreground transition-colors hover:text-primary" activeProps={{ className: "text-primary underline underline-offset-8" }}>
             Boys
           </Link>
           <Link
