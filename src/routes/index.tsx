@@ -74,7 +74,7 @@ function Index() {
 
       {/* Hero banner */}
       <section className="relative overflow-hidden">
-        <div className="relative">
+        <div className="relative h-[46vw] max-h-[560px] min-h-[260px]">
           {banners.map((banner, index) => (
             <img
               key={banner}
@@ -84,7 +84,7 @@ function Index() {
               height={912}
               loading={index === 0 ? "eager" : "lazy"}
               fetchPriority={index === 0 ? "high" : "auto"}
-              className={`h-[46vw] max-h-[560px] min-h-[260px] w-full object-cover transition-opacity duration-700 ${index === activeBanner ? "relative opacity-100" : "absolute inset-0 opacity-0"}`}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${index === activeBanner ? "opacity-100" : "opacity-0"}`}
               aria-hidden={index !== activeBanner}
             />
           ))}
