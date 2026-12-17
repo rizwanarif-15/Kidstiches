@@ -219,6 +219,10 @@ function ProductPage() {
               <img
                 src={activeImage}
                 alt={product.title}
+                width={1000}
+                height={1000}
+                fetchPriority="high"
+                decoding="async"
                 className="h-full w-full object-cover transition-all duration-300"
               />
 
@@ -280,6 +284,10 @@ function ProductPage() {
                       <img
                         src={img}
                         alt={`${product.title} thumbnail ${idx + 1}`}
+                        width={160}
+                        height={160}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                     </button>
