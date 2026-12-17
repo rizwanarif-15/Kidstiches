@@ -5,7 +5,6 @@ export function SiteFooter() {
   const phoneFormatted = "0370 4640528";
   const phoneRaw = "03704640528";
   const email = "Kidsstitch7@gmail.com";
-  const whatsappUrl = "https://wa.me/923704640528";
   const instagramUrl = "https://www.instagram.com/kids.stitch?stkn=MTdhOHR2ejR6emgzOQ==";
   const tiktokUrl = "https://www.tiktok.com/@kidsstitch";
   const facebookUrl = "https://www.facebook.com/share/1DhTABmzD8/";
@@ -153,28 +152,7 @@ export function SiteFooter() {
                   </p>
                 </div>
               </a>
-
-              {/* WhatsApp chat link */}
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-3 rounded-2xl border border-border bg-emerald-500/10 p-2.5 transition-colors hover:border-emerald-500/40 hover:bg-emerald-500/15"
-              >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white transition-transform group-hover:scale-105">
-                  <WhatsAppIcon className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                    WhatsApp Chat
-                  </p>
-                  <p className="truncate text-xs font-extrabold text-emerald-950 dark:text-emerald-100 sm:text-sm">
-                    {phoneFormatted}
-                  </p>
-                </div>
-              </a>
-
-              {/* Email link */}
+{/* Email link */}
               <a
                 href={`mailto:${email}`}
                 className="group flex items-center gap-3 rounded-2xl border border-border bg-muted/40 p-2.5 transition-colors hover:border-primary/40 hover:bg-muted"
@@ -250,14 +228,6 @@ function PhoneIcon({ className }: { className?: string }) {
       className={className}
     >
       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-    </svg>
-  );
-}
-
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M12.031 2C6.495 2 2 6.495 2 12.031c0 1.766.46 3.424 1.266 4.869L2 22l5.242-1.258c1.402.775 3.011 1.289 4.789 1.289 5.536 0 10.031-4.495 10.031-10.031S17.567 2 12.031 2zm5.836 14.199c-.244.688-1.229 1.298-1.996 1.464-.525.114-1.21.206-3.518-.75-2.951-1.222-4.85-4.225-4.997-4.421-.143-.196-1.19-1.583-1.19-3.014 0-1.431.751-2.136 1.018-2.428.267-.293.584-.366.779-.366.195 0 .39.002.56.01.18.01.423-.069.662.505.244.584.829 2.023.902 2.17.073.146.122.317.024.512-.098.195-.146.317-.293.488-.146.171-.307.382-.439.512-.146.146-.3.305-.13.598.17.293.759 1.252 1.628 2.026 1.118.995 2.06 1.303 2.353 1.45.293.146.463.122.634-.073.17-.195.731-.854.927-1.146.195-.293.39-.244.658-.146.268.098 1.707.805 2 .951.293.146.488.22.56.341.073.122.073.707-.171 1.395z" />
     </svg>
   );
 }
