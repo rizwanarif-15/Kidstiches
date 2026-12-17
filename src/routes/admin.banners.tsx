@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type ChangeEvent } from "react";
-import { ImagePlus, KeyRound, Save, Upload, X } from "lucide-react";
+import { ImagePlus, Save, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,9 +16,6 @@ const DEFAULTS = ["/banner-1.png", "/banner-2.png", "/banner-3.png", "/banner-4.
 
 function AdminBannersPage() {
   const [banners, setBanners] = useState<string[]>(DEFAULTS);
-  const [apiKey, setApiKey] = useState(() => {
-    try { return sessionStorage.getItem("kidsstitch-banner-key") || ""; } catch { return ""; }
-  });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
@@ -68,18 +65,16 @@ function AdminBannersPage() {
   }
 
   async function save() {
-    if (!apiKey.trim()) { toast.error("Enter the banner access key to save changes."); return; }
     if (banners.some((image) => !image.trim())) { toast.error("All four banner slots need an image."); return; }
     setSaving(true);
     try {
       const response = await fetch(`${API}/banners`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey.trim()}` },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ banners }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.message || "Could not save banners.");
-      try { sessionStorage.setItem("kidsstitch-banner-key", apiKey.trim()); } catch { /* session storage may be unavailable */ }
       setUpdatedAt(new Date().toISOString());
       toast.success("Homepage banners updated successfully.");
     } catch (error) {
@@ -98,12 +93,6 @@ function AdminBannersPage() {
         <Button onClick={save} disabled={saving || loading} className="rounded-full font-extrabold">
           <Save className="mr-2 h-4 w-4" />{saving ? "Saving…" : "Save changes"}
         </Button>
-      </div>
-
-      <div className="mt-6 rounded-2xl border border-border bg-card p-4 sm:p-5">
-        <div className="flex items-center gap-2"><KeyRound className="h-4 w-4 text-primary" /><h2 className="font-extrabold text-foreground">Secure save access</h2></div>
-        <p className="mt-1 text-xs text-muted-foreground">This key authorizes banner updates on the server. It is kept only for this browser session.</p>
-        <Input type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="Paste banner access key" autoComplete="off" className="mt-3 rounded-xl" />
       </div>
 
       {loading ? <p className="py-10 text-center text-sm text-muted-foreground">Loading banner settings…</p> : (
