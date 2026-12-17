@@ -6,7 +6,7 @@ import { pkr, type Product } from "@/data/products";
 
 export type { Product };
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const galleryImages: string[] =
     product.images && product.images.length > 0
       ? product.images
@@ -79,7 +79,9 @@ export function ProductCard({ product }: { product: Product }) {
                 alt={idx === 0 ? product.title : `${product.title} photo ${idx + 1}`}
                 width={800}
                 height={800}
-                loading={idx === 0 ? "eager" : "lazy"}
+                loading={priority && idx === 0 ? "eager" : "lazy"}
+                fetchPriority={priority && idx === 0 ? "high" : "auto"}
+                decoding="async"
                 draggable={false}
                 className={[
                   "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
