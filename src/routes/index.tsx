@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Gift, Truck, Sparkles, Shirt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useCatalog } from "@/lib/catalog";
-import hero from "@/assets/hero-banner.jpg";
+
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -41,6 +41,13 @@ const perks = [
 function Index() {
   const { products, ready } = useCatalog();
   const [selectedCategory, setSelectedCategory] = useState<"All" | "Girls" | "Boys" | "Sale">("All");
+  const [activeBanner, setActiveBanner] = useState(0);
+  const banners = ["/banner-1.png", "/banner-2.png", "/banner-3.png", "/banner-4.png"];
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setActiveBanner((current) => (current + 1) % banners.length), 5000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const displayedProducts = useMemo(() => {
     if (selectedCategory === "All") return products;
@@ -66,14 +73,34 @@ function Index() {
       <SiteHeader />
 
       {/* Hero banner */}
-      <section className="relative">
-        <img
-          src={hero}
-          alt="Smiling child wearing a Kids Stitch butterfly t-shirt"
-          width={1920}
-          height={912}
-          className="h-[46vw] max-h-[560px] min-h-[260px] w-full object-cover"
-        />
+      <section className="relative overflow-hidden">
+        <div className="relative">
+          {banners.map((banner, index) => (
+            <img
+              key={banner}
+              src={banner}
+              alt={`Kids Stitch collection banner ${index + 1}`}
+              width={1920}
+              height={912}
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : "auto"}
+              className={`h-[46vw] max-h-[560px] min-h-[260px] w-full object-cover transition-opacity duration-700 ${index === activeBanner ? "relative opacity-100" : "absolute inset-0 opacity-0"}`}
+              aria-hidden={index !== activeBanner}
+            />
+          ))}
+        </div>
+        <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2" aria-label="Banner slides">
+          {banners.map((banner, index) => (
+            <button
+              key={banner}
+              type="button"
+              onClick={() => setActiveBanner(index)}
+              aria-label={`Show banner ${index + 1}`}
+              aria-current={index === activeBanner ? "true" : undefined}
+              className={`h-2.5 rounded-full transition-all ${index === activeBanner ? "w-7 bg-white" : "w-2.5 bg-white/60"}`}
+            />
+          ))}
+        </div>
         <div className="absolute inset-0 flex items-center">
           <div className="mx-auto w-full max-w-7xl px-6">
             <div className="max-w-md">
