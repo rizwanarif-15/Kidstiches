@@ -77,12 +77,12 @@ export function SiteFooter() {
             <h3 className="text-base font-extrabold text-foreground">Shop</h3>
             <ul className="mt-4 space-y-2.5 text-sm font-bold text-muted-foreground">
               <li>
-                <Link to="/" hash="shop" className="transition-colors hover:text-primary">
+                <Link to="/girls" className="transition-colors hover:text-primary">
                   Girls Collection
                 </Link>
               </li>
               <li>
-                <Link to="/" hash="shop" className="transition-colors hover:text-primary">
+                <Link to="/boys" className="transition-colors hover:text-primary">
                   Boys Collection
                 </Link>
               </li>
