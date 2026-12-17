@@ -16,6 +16,7 @@ import { CartProvider } from "../lib/cart";
 import { CatalogProvider } from "../lib/catalog";
 import { OrdersProvider } from "../lib/orders";
 import { Toaster } from "../components/ui/sonner";
+import { WhatsAppFloat } from "../components/WhatsAppFloat";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -147,6 +148,7 @@ function RootComponent() {
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
             <Toaster />
+            <WhatsAppFloat />
             {/* Text.com / LiveChat customer support widget */}
             <TextWidget organizationId="5f955429-622b-498e-b250-4a1e55c743ab" />
           </CartProvider>
