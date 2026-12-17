@@ -198,7 +198,9 @@ function Index() {
               </p>
             </div>
           ) : (
-            displayedProducts.map((product) => <ProductCard key={product.id} product={product} />)
+            displayedProducts.map((product, index) => (
+              <ProductCard key={product.id} product={product} priority={index < 2} />
+            ))
           )}
         </div>
       </main>
