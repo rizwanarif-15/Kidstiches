@@ -40,12 +40,27 @@ function AdminBannersPage() {
     if (!file) return;
     if (!file.type.startsWith("image/")) { toast.error("Please choose an image file."); return; }
     if (file.size > 4 * 1024 * 1024) { toast.error("Image must be 4 MB or smaller."); return; }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") setBanners((current) => current.map((item, i) => i === index ? reader.result as string : item));
-    };
-    reader.onerror = () => toast.error("Image could not be read.");
-    reader.readAsDataURL(file);
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 1920 / bitmap.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Image processing is unavailable.");
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Image compression failed.")), "image/webp", 0.78));
+      if (blob.size > 5 * 1024 * 1024) throw new Error("Compressed image is still too large. Please choose a smaller image.");
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") setBanners((current) => current.map((item, i) => i === index ? reader.result as string : item));
+      };
+      reader.onerror = () => toast.error("Image could not be read.");
+      reader.readAsDataURL(blob);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not process image.");
+    }
   }
 
   function changeUrl(index: number, value: string) {
@@ -118,7 +133,7 @@ function AdminBannersPage() {
         </div>
       )}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-muted/60 p-4 text-xs text-muted-foreground">
-        <span><ImagePlus className="mr-1 inline h-4 w-4" />Recommended: wide 16:7 images, up to 4 MB each.</span>
+        <span><ImagePlus className="mr-1 inline h-4 w-4" />Recommended: Wide 16:7 images; uploads are resized and compressed automatically.</span>
         <span>{updatedAt ? `Last saved: ${new Date(updatedAt).toLocaleString()}` : "No custom banners saved yet."}</span>
       </div>
     </div>
