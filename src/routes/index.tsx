@@ -39,7 +39,7 @@ const perks = [
 ];
 
 function Index() {
-  const { products } = useCatalog();
+  const { products, ready } = useCatalog();
   const [selectedCategory, setSelectedCategory] = useState<"All" | "Girls" | "Boys" | "Sale">("All");
 
   const displayedProducts = useMemo(() => {
@@ -167,7 +167,23 @@ function Index() {
         </div>
 
         <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-          {displayedProducts.length === 0 ? (
+          {!ready ? (
+            Array.from({ length: 8 }).map((_, index) => (
+              <article
+                key={`product-skeleton-${index}`}
+                aria-hidden="true"
+                className="flex animate-pulse flex-col overflow-hidden rounded-2xl border border-border bg-card"
+              >
+                <div className="aspect-square w-full bg-muted" />
+                <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
+                  <div className="h-3 w-1/3 rounded bg-muted" />
+                  <div className="h-4 w-4/5 rounded bg-muted" />
+                  <div className="mt-2 h-5 w-1/2 rounded bg-muted" />
+                  <div className="mt-2 h-9 w-full rounded-full bg-muted" />
+                </div>
+              </article>
+            ))
+          ) : displayedProducts.length === 0 ? (
             <div className="col-span-full rounded-3xl border border-dashed border-border bg-card/60 p-12 text-center card-soft">
               <Sparkles className="mx-auto h-8 w-8 text-primary/60" />
               <p className="mt-3 text-base font-extrabold text-foreground">
