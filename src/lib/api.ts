@@ -1,5 +1,5 @@
 // Central API utility. Configure VITE_API_BASE_URL in Vercel for each environment.
-const BASE_URL = `${(import.meta.env.VITE_API_BASE_URL || "https://kidsstitche-backend-3s6n0vnvv-rizwanarif1565-9217.vercel.app").replace(/\/$/, "")}/api`;
+const BASE_URL = `${(import.meta.env.VITE_API_BASE_URL || "https://kidsstitche-backend.vercel.app").replace(/\/$/, "")}/api`;
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
